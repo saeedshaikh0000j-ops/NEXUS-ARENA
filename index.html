@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS ARENA - Live Esports Tournament & Wallet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            gaming: ['Rajdhani', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #060911;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(147, 51, 234, 0.25);
+    }
+    .neon-glow-purple {
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.25);
+    }
+    .neon-glow-cyan {
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center bg-[#060911] text-slate-100 pb-24">
+
+  <div class="w-full max-w-md min-h-screen flex flex-col relative bg-[#0b101d] shadow-2xl border-x border-slate-800/70">
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-purple-500/20 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+          <i class="fa-solid fa-gamepad text-white text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-gaming font-extrabold text-xl tracking-wider bg-gradient-to-r from-purple-400 via-fuchsia-300 to-cyan-400 bg-clip-text text-transparent leading-none">
+              NEXUS ARENA
+            </h1>
+            <span id="liveSyncDot" title="Firebase Realtime Database Sync Status" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-medium tracking-widest uppercase">Live Realtime Esports</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.switchTab('wallet')" class="flex items-center gap-1.5 bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/30 px-3 py-1.5 rounded-full transition active:scale-95">
+          <i class="fa-solid fa-coins text-amber-400 text-sm"></i>
+          <span id="headerCoinBalance" class="font-bold text-sm text-cyan-300">0</span>
+          <span class="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-[10px] ml-0.5">
+            <i class="fa-solid fa-plus"></i>
+          </span>
+        </button>
+
+        <button type="button" onclick="window.openAdminGate()" title="Admin Panel" class="w-9 h-9 rounded-full bg-slate-900/90 hover:bg-purple-900/40 border border-slate-700/80 flex items-center justify-center text-slate-400 hover:text-purple-400 transition active:scale-95">
+          <i id="adminLockIcon" class="fa-solid fa-shield-halved text-sm"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Player ID Bar -->
+    <div class="bg-slate-950/90 border-b border-slate-800/80 px-4 py-2 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2 truncate">
+        <i class="fa-solid fa-id-badge text-cyan-400"></i>
+        <span id="activePlayerBanner" class="text-slate-300 truncate">Game ID Set Karein (RTDB Sync)</span>
+      </div>
+      <button type="button" onclick="window.openPlayerProfileModal()" class="text-[11px] font-bold text-purple-400 hover:text-purple-300 shrink-0 ml-2">
+        <i class="fa-solid fa-pen-to-square mr-1"></i>Set ID
+      </button>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 space-y-5">
+
+      <!-- TAB 1: TOURNAMENTS -->
+      <section id="tab-tournaments" class="space-y-4">
+        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-900/80 via-indigo-900/80 to-cyan-900/80 border border-purple-500/30 p-4 neon-glow-purple">
+          <div class="relative z-10">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">
+              ⚡ Firebase Realtime DB Sync
+            </span>
+            <h2 class="font-gaming text-2xl font-bold text-white leading-tight">
+              Khelo Aur Jeeto Coins!
+            </h2>
+            <p class="text-xs text-slate-300 mt-1">
+              Apni Game ID aur Nickname se join karein. Tournaments, Room IDs, aur Match Results Firebase RTDB se live sync hote hain.
+            </p>
+          </div>
+          <i class="fa-solid fa-trophy text-7xl text-purple-400/15 absolute -right-2 -bottom-2 rotate-12"></i>
+        </div>
+
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          <button type="button" onclick="window.filterTournaments('ALL')" data-filter="ALL" class="filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-md shadow-purple-600/30 whitespace-nowrap transition">
+            All Matches
+          </button>
+          <button type="button" onclick="window.filterTournaments('Battle Royale')" data-filter="Battle Royale" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+            Battle Royale
+          </button>
+          <button type="button" onclick="window.filterTournaments('Clash Squad')" data-filter="Clash Squad" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+            Clash Squad
+          </button>
+          <button type="button" onclick="window.filterTournaments('Solo')" data-filter="Solo" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition">
+            Solo Survival
+          </button>
+        </div>
+
+        <div id="tournamentsList" class="space-y-4">
+          <div class="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">
+            <i class="fa-solid fa-spinner fa-spin text-xl text-cyan-400 mb-2"></i>
+            <p>Firebase Realtime Database se tournaments load ho rahe hain...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MY MATCHES & RESULTS -->
+      <section id="tab-mymatches" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-gaming text-2xl font-bold text-white">My Joined Matches</h2>
+            <p class="text-xs text-slate-400">Room ID, Password & Match Results live dikhenge</p>
+          </div>
+          <span id="myMatchesCount" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold">0 Joined</span>
+        </div>
+        <div id="myMatchesList" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 3: WALLET -->
+      <section id="tab-wallet" class="hidden space-y-5">
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-purple-950/60 to-slate-900 border border-cyan-500/30 p-5 neon-glow-cyan relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Total Available Balance</p>
+              <div class="flex items-center gap-2 mt-1">
+                <i class="fa-solid fa-coins text-amber-400 text-2xl"></i>
+                <span id="walletCoinBalance" class="font-gaming text-4xl font-extrabold text-white">0</span>
+                <span class="text-xs font-bold text-cyan-400 bg-cyan-950/80 px-2 py-0.5 rounded-md border border-cyan-500/30">COINS</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">1 Coin = ₹1 INR • Linked to Game ID: <strong id="walletLinkedGameId" class="text-cyan-300">Not Set</strong></p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400">
+              <i class="fa-solid fa-wallet text-xl"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-gaming text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-qrcode text-cyan-400"></i> Add Coins (Scan QR)
+              </h3>
+              <p class="text-xs text-slate-400">Admin ke QR par pay karein aur UTR/Txn ID dalein</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE QR</span>
+          </div>
+
+          <div class="flex flex-col items-center justify-center bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+            <div class="bg-white p-3 rounded-xl shadow-lg">
+              <img id="displayAdminQrImg" src="" alt="Admin Payment QR" class="w-44 h-44 object-contain rounded-lg" />
+            </div>
+            <div class="mt-3 flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800">
+              <span class="text-xs text-slate-300 font-mono" id="displayAdminUpi">nexus.esports@upi</span>
+              <button type="button" onclick="window.copyUpiId()" class="text-cyan-400 hover:text-cyan-300 text-xs font-semibold ml-1">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </div>
+            <p class="text-[11px] text-amber-300/90 mt-2 text-center">
+              <i class="fa-solid fa-circle-info mr-1"></i> Payment karne ke baad apna Game ID, Amount aur UTR submit karein.
+            </p>
+          </div>
+
+          <form onsubmit="window.submitDepositRequest(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Kitne Coins Chahiye (Amount Paid ₹)</label>
+              <div class="grid grid-cols-4 gap-2 mb-2">
+                <button type="button" onclick="window.setDepositAmount(50)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-purple-600/40 border border-slate-700 text-xs font-bold text-cyan-300 transition">+50</button>
+                <button type="button" onclick="window.setDepositAmount(100)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-purple-600/40 border border-slate-700 text-xs font-bold text-cyan-300 transition">+100</button>
+                <button type="button" onclick="window.setDepositAmount(200)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-purple-600/40 border border-slate-700 text-xs font-bold text-cyan-300 transition">+200</button>
+                <button type="button" onclick="window.setDepositAmount(500)" class="py-1.5 rounded-lg bg-slate-800 hover:bg-purple-600/40 border border-slate-700 text-xs font-bold text-cyan-300 transition">+500</button>
+              </div>
+              <input type="number" id="depositAmount" required min="10" placeholder="Enter Coins / Amount (e.g. 100)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Game ID (UID) *</label>
+                <input type="text" id="depositGameId" required placeholder="e.g. 5129482910" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">In-Game Nickname *</label>
+                <input type="text" id="depositPlayerName" required placeholder="e.g. PRO_KILLER" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">UPI Transaction ID / UTR Number *</label>
+              <input type="text" id="depositUtr" required placeholder="12-digit UTR / Ref No." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-purple-600/25 transition active:scale-95">
+              <i class="fa-solid fa-paper-plane mr-1.5"></i> Request Coins Add
+            </button>
+          </form>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 space-y-3">
+          <h3 class="font-gaming text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-purple-400"></i> Wallet History
+          </h3>
+          <div id="transactionHistoryList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ADMIN PANEL -->
+      <section id="tab-admin" class="hidden space-y-5">
+        <div class="flex items-center justify-between bg-gradient-to-r from-purple-950 to-slate-900 border border-purple-500/40 rounded-2xl p-4">
+          <div>
+            <span id="adminCloudStatusText" class="text-[10px] font-bold uppercase tracking-widest text-amber-400">● Connecting RTDB...</span>
+            <h2 class="font-gaming text-2xl font-bold text-white">Admin Control Panel</h2>
+          </div>
+          <button type="button" onclick="window.lockAdmin()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition">
+            <i class="fa-solid fa-lock mr-1"></i> Lock
+          </button>
+        </div>
+
+        <div class="grid grid-cols-5 gap-1 bg-slate-900/90 p-1.5 rounded-xl border border-slate-800">
+          <button type="button" onclick="window.switchAdminSubTab('matches')" id="adminSubBtn-matches" class="admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold bg-purple-600 text-white transition">
+            Matches
+          </button>
+          <button type="button" onclick="window.switchAdminSubTab('results')" id="adminSubBtn-results" class="admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-white transition">
+            Results
+          </button>
+          <button type="button" onclick="window.switchAdminSubTab('winners')" id="adminSubBtn-winners" class="admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-white transition">
+            Prize
+          </button>
+          <button type="button" onclick="window.switchAdminSubTab('requests')" id="adminSubBtn-requests" class="admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-white transition relative">
+            Deposits
+            <span id="pendingBadge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] flex items-center justify-center">0</span>
+          </button>
+          <button type="button" onclick="window.switchAdminSubTab('qr')" id="adminSubBtn-qr" class="admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-white transition">
+            Mera QR
+          </button>
+        </div>
+
+        <!-- ADMIN SUB-TAB 1: MATCHES -->
+        <div id="adminSub-matches" class="space-y-4">
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <h3 class="font-gaming text-lg font-bold text-cyan-300">
+              <i class="fa-solid fa-plus-circle mr-1"></i> Naya Tournament Banayein
+            </h3>
+            <form onsubmit="window.adminCreateTournament(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Tournament Title</label>
+                <input type="text" id="newMatchTitle" required placeholder="e.g. Bermuda Squad Rush #12" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Game Mode</label>
+                  <select id="newMatchMode" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none">
+                    <option value="Battle Royale">Battle Royale</option>
+                    <option value="Clash Squad">Clash Squad</option>
+                    <option value="Solo">Solo Survival</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Map Name</label>
+                  <input type="text" id="newMatchMap" required placeholder="Bermuda / Erangel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Entry (Coins)</label>
+                  <input type="number" id="newMatchEntry" required min="0" placeholder="20" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Prize Pool</label>
+                  <input type="number" id="newMatchPrize" required min="0" placeholder="500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Max Slots</label>
+                  <input type="number" id="newMatchSlots" required min="2" max="100" value="48" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Match Date & Time</label>
+                  <input type="text" id="newMatchTime" required placeholder="Today, 8:30 PM" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Per Kill (Optional)</label>
+                  <input type="number" id="newMatchPerKill" value="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Room ID (Optional)</label>
+                  <input type="text" id="newMatchRoomId" placeholder="Set later or now" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Room Password</label>
+                  <input type="text" id="newMatchRoomPass" placeholder="Set later or now" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-purple-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-bold text-sm shadow-lg transition active:scale-95">
+                Publish Live Tournament
+              </button>
+            </form>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="font-gaming text-lg font-bold text-white">Manage / Cut Tournaments & Room ID</h3>
+            <div id="adminManageTournamentsList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-TAB 2: MATCH RESULTS -->
+        <div id="adminSub-results" class="hidden space-y-4">
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <h3 class="font-gaming text-lg font-bold text-cyan-300 flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star"></i> Publish Match Results
+            </h3>
+            <p class="text-xs text-slate-400">
+              Match select karein, winner / top players ke kills, rank aur summary save karein — sabhi users ko live result dikhega.
+            </p>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Select Tournament</label>
+              <select id="adminResultTournamentSelect" onchange="window.renderAdminResultForm()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none">
+              </select>
+            </div>
+            <div id="adminResultFormContainer" class="space-y-3 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-TAB 3: WINNERS PRIZE -->
+        <div id="adminSub-winners" class="hidden space-y-4">
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <h3 class="font-gaming text-lg font-bold text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-trophy"></i> Winners Ko Coins Bhejein
+            </h3>
+            <p class="text-xs text-slate-400">
+              Player ki Game ID aur Nickname par coins bhejein — Firebase RTDB ke zariye balance turant update hoga.
+            </p>
+
+            <form onsubmit="window.adminDirectSendPrize(event)" class="bg-slate-950/90 border border-amber-500/30 rounded-xl p-3 space-y-2.5">
+              <span class="text-[11px] font-bold text-amber-300 uppercase block">Direct Send Coins by Game ID</span>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="directWinGameId" required placeholder="Winner Game ID" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                <input type="text" id="directWinNickname" required placeholder="Winner Nickname" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
+              </div>
+              <div class="flex gap-2">
+                <input type="number" id="directWinCoins" required min="1" placeholder="Winning Coins" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:border-amber-400 focus:outline-none" />
+                <button type="submit" class="px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-xs">
+                  Send Coins
+                </button>
+              </div>
+            </form>
+
+            <div class="pt-2 border-t border-slate-800">
+              <label class="block text-xs text-slate-300 mb-1">Ya Match ke Joined Players me se chunein:</label>
+              <select id="adminWinnerTournamentSelect" onchange="window.renderAdminParticipants()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
+              </select>
+            </div>
+
+            <div id="adminParticipantsList" class="space-y-2.5 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN SUB-TAB 4: DEPOSITS -->
+        <div id="adminSub-requests" class="hidden space-y-3">
+          <h3 class="font-gaming text-lg font-bold text-white">Pending & Recent Coin Requests</h3>
+          <div id="adminDepositRequestsList" class="space-y-3"></div>
+        </div>
+
+        <!-- ADMIN SUB-TAB 5: MERA QR -->
+        <div id="adminSub-qr" class="hidden space-y-4">
+          <div class="glass-panel rounded-2xl p-4 space-y-4">
+            <h3 class="font-gaming text-lg font-bold text-cyan-300">
+              <i class="fa-solid fa-qrcode mr-1"></i> Apna Payment QR & UPI Set Karein
+            </h3>
+            <p class="text-xs text-slate-400">
+              Yahan apna PhonePe / GPay / Paytm QR image upload karein. Sabhi users ke device par live yehi QR dikhega.
+            </p>
+
+            <div class="flex flex-col items-center bg-slate-950 p-4 rounded-xl border border-slate-800">
+              <div class="bg-white p-2.5 rounded-xl">
+                <img id="adminPreviewQrImg" src="" alt="Current Admin QR" class="w-40 h-40 object-contain" />
+              </div>
+              <span class="text-xs text-slate-400 mt-2">Current Live QR Code</span>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Upload Custom QR Image (Gallery se chunein)</label>
+                <input type="file" accept="image/*" onchange="window.handleQrUpload(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-500 bg-slate-900 border border-slate-700 rounded-xl p-1.5" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Admin UPI ID</label>
+                <div class="flex gap-2">
+                  <input type="text" id="adminUpiInput" placeholder="yourname@okaxis" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none" />
+                  <button type="button" onclick="window.saveAdminUpi()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+                    Save UPI
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 glass-panel border-t border-slate-800/90 px-2 py-2 flex justify-around items-center">
+      <button type="button" onclick="window.switchTab('tournaments')" id="nav-tournaments" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-cyan-400 transition">
+        <i class="fa-solid fa-fire text-lg"></i>
+        <span class="text-[11px] font-semibold">Matches</span>
+      </button>
+
+      <button type="button" onclick="window.switchTab('mymatches')" id="nav-mymatches" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <i class="fa-solid fa-crosshairs text-lg"></i>
+        <span class="text-[11px] font-semibold">My Contests</span>
+      </button>
+
+      <button type="button" onclick="window.switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <i class="fa-solid fa-wallet text-lg"></i>
+        <span class="text-[11px] font-semibold">Wallet</span>
+      </button>
+
+      <button type="button" onclick="window.openAdminGate()" id="nav-admin" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-slate-400 hover:text-slate-200 transition">
+        <i class="fa-solid fa-user-shield text-lg"></i>
+        <span class="text-[11px] font-semibold">Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- JOIN MATCH MODAL -->
+  <div id="joinMatchModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111827] border border-purple-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Match Registration</span>
+          <h3 id="modalMatchTitle" class="font-gaming text-xl font-bold text-white">Tournament Name</h3>
+        </div>
+        <button type="button" onclick="window.closeJoinModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between text-xs">
+        <div>
+          <span class="text-slate-400 block">Entry Fee</span>
+          <span class="font-bold text-amber-400 text-sm"><i class="fa-solid fa-coins mr-1"></i><span id="modalEntryFee">0</span> Coins</span>
+        </div>
+        <div class="text-right">
+          <span class="text-slate-400 block">Your Wallet</span>
+          <span class="font-bold text-cyan-400 text-sm"><span id="modalUserBalance">0</span> Coins</span>
+        </div>
+      </div>
+
+      <form onsubmit="window.confirmJoinMatch(event)" class="space-y-3">
+        <input type="hidden" id="joinTournamentId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">
+            <i class="fa-solid fa-id-card text-purple-400 mr-1"></i> In-Game UID (Game ID) *
+          </label>
+          <input type="text" id="playerGameId" required placeholder="e.g. 5129482910" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">
+            <i class="fa-solid fa-user-ninja text-cyan-400 mr-1"></i> In-Game Nickname *
+          </label>
+          <input type="text" id="playerNickname" required placeholder="e.g. PRO_KILLER_YT" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div id="insufficientBalanceAlert" class="hidden bg-rose-500/15 border border-rose-500/40 rounded-xl p-3 text-xs text-rose-300 space-y-2">
+          <p><i class="fa-solid fa-triangle-exclamation mr-1"></i> Aapke wallet me sufficient Coins nahi hain!</p>
+          <button type="button" onclick="window.goToWalletFromModal()" class="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold">
+            Add Coins in Wallet
+          </button>
+        </div>
+
+        <button type="submit" id="confirmJoinBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-purple-600/30 transition">
+          Confirm & Join Match
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PLAYER PROFILE MODAL -->
+  <div id="playerProfileModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#111827] border border-cyan-500/40 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-400">Realtime DB Wallet Sync</span>
+          <h3 class="font-gaming text-xl font-bold text-white">Apni Game ID Link Karein</h3>
+        </div>
+        <button type="button" onclick="window.closePlayerProfileModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Apni Game ID (UID) aur Nickname save karein taaki aapke Coins, Joined Matches aur Winning Rewards kisi bhi device par live sync rahein.
+      </p>
+      <form onsubmit="window.savePlayerProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Game ID (UID) *</label>
+          <input type="text" id="profileGameIdInput" required placeholder="e.g. 5129482910" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">In-Game Nickname *</label>
+          <input type="text" id="profileNicknameInput" required placeholder="e.g. PRO_KILLER" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold text-sm">
+          Save & Sync Wallet
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN PASSWORD MODAL -->
+  <div id="adminPasswordModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-[#111827] border border-purple-500/40 rounded-2xl p-5 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-purple-600/20 border border-purple-500/40 text-purple-400 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-lock"></i>
+      </div>
+      <div>
+        <h3 class="font-gaming text-xl font-bold text-white">Admin Verification</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Authorized access only. Enter security PIN.</p>
+      </div>
+
+      <form onsubmit="window.verifyAdminPassword(event)" class="space-y-3">
+        <input type="password" id="adminPassInput" inputmode="numeric" autocomplete="off" required placeholder="••••" class="w-full text-center tracking-[0.5em] text-lg font-bold bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-purple-500" />
+        <p id="adminPassError" class="hidden text-xs text-rose-400 font-medium">Incorrect security PIN. Access denied.</p>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.closeAdminGate()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">
+            Cancel
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-lg shadow-purple-600/30">
+            Unlock
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FIREBASE REALTIME DATABASE MODULE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import { getDatabase, ref, set, update, remove, onValue, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+    const _0x9a2 = atob("OTU2MQ==");
+    let isAdminUnlocked = false;
+    let currentFilter = "ALL";
+    let rtdb = null;
+    let rtdbConnected = false;
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAws9gYcmAtoSZFjF_Fvlvjfw3qOy26PRA",
+      authDomain: "nexus-arena-d70a4.firebaseapp.com",
+      databaseURL: "https://nexus-arena-d70a4-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "nexus-arena-d70a4",
+      storageBucket: "nexus-arena-d70a4.firebasestorage.app",
+      messagingSenderId: "1077588207233",
+      appId: "1:1077588207233:web:dc5c4a89d3c5def4328f80",
+      measurementId: "G-1QNT7B1RLH"
+    };
+
+    const DEFAULT_QR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+        <rect width="200" height="200" fill="#ffffff"/>
+        <g fill="#0f172a">
+          <rect x="16" y="16" width="52" height="52" rx="6"/>
+          <rect x="24" y="24" width="36" height="36" fill="#ffffff" rx="3"/>
+          <rect x="32" y="32" width="20" height="20" rx="2"/>
+          <rect x="132" y="16" width="52" height="52" rx="6"/>
+          <rect x="140" y="24" width="36" height="36" fill="#ffffff" rx="3"/>
+          <rect x="148" y="32" width="20" height="20" rx="2"/>
+          <rect x="16" y="132" width="52" height="52" rx="6"/>
+          <rect x="24" y="140" width="36" height="36" fill="#ffffff" rx="3"/>
+          <rect x="32" y="148" width="20" height="20" rx="2"/>
+          <rect x="80" y="20" width="12" height="12"/><rect x="104" y="20" width="12" height="24"/>
+          <rect x="80" y="44" width="12" height="24"/><rect x="96" y="56" width="24" height="12"/>
+          <rect x="20" y="80" width="24" height="12"/><rect x="56" y="80" width="12" height="24"/>
+          <rect x="80" y="80" width="40" height="40" rx="8" fill="#7e22ce"/>
+          <text x="100" y="105" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">PAY</text>
+          <rect x="132" y="80" width="24" height="12"/><rect x="168" y="80" width="16" height="24"/>
+          <rect x="132" y="104" width="12" height="16"/><rect x="152" y="112" width="32" height="12"/>
+          <rect x="80" y="132" width="12" height="24"/><rect x="104" y="132" width="24" height="12"/>
+          <rect x="80" y="168" width="24" height="16"/><rect x="116" y="156" width="12" height="28"/>
+          <rect x="140" y="140" width="20" height="20"/><rect x="168" y="148" width="16" height="36"/>
+          <rect x="140" y="172" width="20" height="12"/>
+        </g>
+      </svg>
+    `);
+
+    const PROFILE_STORAGE_KEY = "nexus_arena_player_profile_v1";
+
+    function loadLocalProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { playerGameId: "", playerNickname: "" };
+    }
+
+    const savedProfile = loadLocalProfile();
+
+    let liveState = {
+      settings: { adminQrImage: DEFAULT_QR_SVG, adminUpiId: "nexus.esports@upi" },
+      tournaments: [],
+      depositRequests: [],
+      wallets: {},
+      playerGameId: savedProfile.playerGameId || "",
+      playerNickname: savedProfile.playerNickname || ""
+    };
+
+    function saveLocalProfile() {
+      try {
+        localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
+          playerGameId: liveState.playerGameId || "",
+          playerNickname: liveState.playerNickname || ""
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-emerald-950/95 border-emerald-500/60 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-500/60 text-rose-200",
+        info: "bg-slate-900/95 border-cyan-500/60 text-cyan-200"
+      };
+      const icons = {
+        success: "fa-circle-check text-emerald-400",
+        error: "fa-circle-exclamation text-rose-400",
+        info: "fa-bolt text-cyan-400"
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function setSyncIndicator(connected, text) {
+      rtdbConnected = connected;
+      const dot = document.getElementById("liveSyncDot");
+      const statusEl = document.getElementById("adminCloudStatusText");
+      if (connected) {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        dot.title = "Firebase Realtime Database Connected";
+        statusEl.className = "text-[10px] font-bold uppercase tracking-widest text-emerald-400";
+        statusEl.innerText = text || "● Firebase RTDB Live";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-rose-400";
+        dot.title = "Firebase Realtime Database Disconnected";
+        statusEl.className = "text-[10px] font-bold uppercase tracking-widest text-rose-400";
+        statusEl.innerText = text || "● RTDB Disconnected";
+      }
+    }
+
+    function sanitizeKey(str) {
+      return String(str || "").trim().replace(/[.#$[\]/]/g, "_");
+    }
+
+    async function initRealtimeDatabase() {
+      updateAllUI();
+      try {
+        const app = initializeApp(firebaseConfig);
+        try {
+          getAnalytics(app);
+        } catch (e) {}
+        rtdb = getDatabase(app);
+
+        const connectedRef = ref(rtdb, ".info/connected");
+        onValue(connectedRef, (snap) => {
+          const isOnline = snap.val() === true;
+          setSyncIndicator(isOnline, isOnline ? "● Firebase RTDB Live" : "● Reconnecting RTDB...");
+        });
+
+        // Seed default settings if empty
+        const settingsRef = ref(rtdb, "nexusArena/settings");
+        const settingsSnap = await get(settingsRef);
+        if (!settingsSnap.exists()) {
+          await set(settingsRef, {
+            adminQrImage: DEFAULT_QR_SVG,
+            adminUpiId: "nexus.esports@upi"
+          });
+        }
+
+        // Seed default tournament if tournaments node does not exist yet
+        const tournamentsRef = ref(rtdb, "nexusArena/tournaments");
+        const tournamentsSnap = await get(tournamentsRef);
+        if (!tournamentsSnap.exists()) {
+          await set(ref(rtdb, "nexusArena/tournaments/t_default_1"), {
+            id: "t_default_1",
+            title: "Bermuda Pro Squad Cup #01",
+            mode: "Battle Royale",
+            map: "Bermuda",
+            entryFee: 20,
+            prizePool: 500,
+            perKill: 10,
+            maxSlots: 48,
+            time: "Today, 8:00 PM",
+            roomId: "",
+            roomPass: "",
+            participants: {},
+            result: null,
+            createdAt: Date.now()
+          });
+        }
+
+        // Listen to Settings
+        onValue(settingsRef, (snap) => {
+          if (snap.exists()) {
+            liveState.settings = {
+              adminQrImage: snap.val().adminQrImage || DEFAULT_QR_SVG,
+              adminUpiId: snap.val().adminUpiId || "nexus.esports@upi"
+            };
+            updateAllUI();
+          }
+        });
+
+        // Listen to Tournaments
+        onValue(tournamentsRef, (snap) => {
+          const list = [];
+          if (snap.exists()) {
+            const rawObj = snap.val();
+            Object.entries(rawObj).forEach(([key, val]) => {
+              if (!val) return;
+              let participantsArr = [];
+              if (Array.isArray(val.participants)) {
+                participantsArr = val.participants.filter(Boolean);
+              } else if (val.participants && typeof val.participants === "object") {
+                participantsArr = Object.values(val.participants).filter(Boolean);
+              }
+              participantsArr.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+              list.push({
+                ...val,
+                id: val.id || key,
+                participants: participantsArr,
+                result: val.result || null
+              });
+            });
+          }
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          liveState.tournaments = list;
+          updateAllUI();
+        });
+
+        // Listen to Deposit Requests
+        const depositsRef = ref(rtdb, "nexusArena/depositRequests");
+        onValue(depositsRef, (snap) => {
+          const reqs = [];
+          if (snap.exists()) {
+            const rawObj = snap.val();
+            Object.entries(rawObj).forEach(([key, val]) => {
+              if (val) reqs.push({ ...val, id: val.id || key });
+            });
+          }
+          reqs.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          liveState.depositRequests = reqs;
+          updateAllUI();
+        });
+
+        // Listen to Player Wallets
+        const walletsRef = ref(rtdb, "nexusArena/wallets");
+        onValue(walletsRef, (snap) => {
+          const walletMap = {};
+          if (snap.exists()) {
+            const rawObj = snap.val();
+            Object.entries(rawObj).forEach(([key, val]) => {
+              if (!val) return;
+              let txs = [];
+              if (Array.isArray(val.transactions)) {
+                txs = val.transactions.filter(Boolean);
+              } else if (val.transactions && typeof val.transactions === "object") {
+                txs = Object.values(val.transactions).filter(Boolean);
+              }
+              txs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+              const gid = String(val.gameId || key);
+              walletMap[gid] = {
+                gameId: gid,
+                nickname: val.nickname || "",
+                balance: Number(val.balance || 0),
+                transactions: txs
+              };
+            });
+          }
+          liveState.wallets = walletMap;
+          updateAllUI();
+        });
+      } catch (err) {
+        console.error("Firebase RTDB init error:", err);
+        setSyncIndicator(false, "● RTDB Error");
+        showToast("Firebase Realtime Database connect nahi ho paaya.", "error");
+      }
+    }
+
+    function getCurrentPlayerWallet() {
+      const gid = liveState.playerGameId;
+      if (!gid || !liveState.wallets[gid]) {
+        return { gameId: gid || "", nickname: liveState.playerNickname || "", balance: 0, transactions: [] };
+      }
+      return liveState.wallets[gid];
+    }
+
+    async function updatePlayerRtdbWallet(gameId, nickname, deltaCoins, txTitle) {
+      const cleanId = String(gameId || "").trim();
+      const safeKey = sanitizeKey(cleanId);
+      if (!safeKey) return;
+
+      const existing = liveState.wallets[cleanId] || {
+        gameId: cleanId,
+        nickname: nickname || "Player",
+        balance: 0,
+        transactions: []
+      };
+      const newBalance = Math.max(0, Number(existing.balance || 0) + Number(deltaCoins || 0));
+      const txId = "tx_" + Date.now();
+      const nowTs = Date.now();
+      const newTx = {
+        id: txId,
+        title: txTitle,
+        amount: Number(deltaCoins || 0),
+        date: new Date(nowTs).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        timestamp: nowTs
+      };
+
+      const updatedTxs = [newTx, ...(existing.transactions || [])].slice(0, 50);
+      const finalNickname = nickname || existing.nickname || "Player";
+
+      liveState.wallets[cleanId] = {
+        gameId: cleanId,
+        nickname: finalNickname,
+        balance: newBalance,
+        transactions: updatedTxs
+      };
+      updateAllUI();
+
+      if (rtdb) {
+        await set(ref(rtdb, `nexusArena/wallets/${safeKey}`), {
+          gameId: cleanId,
+          nickname: finalNickname,
+          balance: newBalance,
+          transactions: updatedTxs
+        });
+      }
+    }
+
+    window.openPlayerProfileModal = function () {
+      document.getElementById("profileGameIdInput").value = liveState.playerGameId || "";
+      document.getElementById("profileNicknameInput").value = liveState.playerNickname || "";
+      document.getElementById("playerProfileModal").classList.remove("hidden");
+    };
+
+    window.closePlayerProfileModal = function () {
+      document.getElementById("playerProfileModal").classList.add("hidden");
+    };
+
+    window.savePlayerProfile = async function (e) {
+      e.preventDefault();
+      const gid = document.getElementById("profileGameIdInput").value.trim();
+      const nick = document.getElementById("profileNicknameInput").value.trim();
+      if (!gid || !nick) return;
+
+      liveState.playerGameId = gid;
+      liveState.playerNickname = nick;
+      saveLocalProfile();
+
+      const safeKey = sanitizeKey(gid);
+      if (rtdb && safeKey) {
+        const wSnap = await get(ref(rtdb, `nexusArena/wallets/${safeKey}`));
+        if (!wSnap.exists()) {
+          await set(ref(rtdb, `nexusArena/wallets/${safeKey}`), {
+            gameId: gid,
+            nickname: nick,
+            balance: 0,
+            transactions: []
+          });
+        } else {
+          await update(ref(rtdb, `nexusArena/wallets/${safeKey}`), { nickname: nick });
+        }
+      }
+
+      window.closePlayerProfileModal();
+      updateAllUI();
+      showToast(`Game ID ${gid} (${nick}) linked with Firebase RTDB!`, "success");
+    };
+
+    window.switchTab = function (tabName) {
+      if (tabName === "admin" && !isAdminUnlocked) {
+        window.openAdminGate();
+        return;
+      }
+      ["tournaments", "mymatches", "wallet", "admin"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.classList.remove("text-cyan-400");
+          navBtn.classList.add("text-slate-400");
+        }
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) {
+        activeNav.classList.remove("text-slate-400");
+        activeNav.classList.add("text-cyan-400");
+      }
+      updateAllUI();
+    };
+
+    window.filterTournaments = function (mode) {
+      currentFilter = mode;
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.className = btn.dataset.filter === mode
+          ? "filter-btn active px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-purple-600 text-white shadow-md shadow-purple-600/30 whitespace-nowrap transition"
+          : "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-800 whitespace-nowrap transition";
+      });
+      renderTournaments();
+    };
+
+    function renderResultCardHtml(res) {
+      if (!res || (!res.winnerName && !res.summary && (!res.standings || res.standings.length === 0))) {
+        return "";
+      }
+      const standingsHtml = Array.isArray(res.standings) && res.standings.length > 0
+        ? `<div class="mt-2 space-y-1">
+            ${res.standings.map((row) => `
+              <div class="flex items-center justify-between text-[11px] bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-slate-800/80">
+                <span class="font-bold text-white">#${row.rank || "-"} ${row.nickname || "Player"} <span class="text-purple-300 font-mono">(${row.gameId || ""})</span></span>
+                <span class="text-cyan-300 font-semibold">${row.kills ?? 0} Kills • ${row.prizeWon ?? 0} Coins</span>
+              </div>
+            `).join("")}
+          </div>`
+        : "";
+
+      return `
+        <div class="rounded-xl p-3 bg-emerald-950/35 border border-emerald-500/30 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+              <i class="fa-solid fa-medal mr-1"></i> Match Result Published
+            </span>
+            ${res.updatedAt ? `<span class="text-[10px] text-slate-400">${res.updatedAt}</span>` : ""}
+          </div>
+          ${res.winnerName || res.winnerGameId ? `<p class="text-xs font-bold text-amber-300">Winner: ${res.winnerName || "TBA"} ${res.winnerGameId ? `(UID: ${res.winnerGameId})` : ""}</p>` : ""}
+          ${res.summary ? `<p class="text-xs text-slate-200">${res.summary}</p>` : ""}
+          ${standingsHtml}
+        </div>
+      `;
+    }
+
+    function renderTournaments() {
+      const container = document.getElementById("tournamentsList");
+      const filtered = currentFilter === "ALL"
+        ? liveState.tournaments
+        : liveState.tournaments.filter((t) => t.mode === currentFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">Abhi is category me koi match nahi hai.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((t) => {
+        const joinedCount = t.participants.length;
+        const progressPercent = Math.min(100, Math.round((joinedCount / t.maxSlots) * 100));
+        const userJoined = liveState.playerGameId && t.participants.some((p) => p.gameId === liveState.playerGameId);
+        const isFull = joinedCount >= t.maxSlots;
+        const resultHtml = renderResultCardHtml(t.result);
+
+        let actionBtn = userJoined
+          ? `<button type="button" onclick="window.switchTab('mymatches')" class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold"><i class="fa-solid fa-check mr-1"></i> Joined</button>`
+          : isFull
+            ? `<button type="button" disabled class="px-4 py-2 rounded-xl bg-slate-800 text-slate-500 text-xs font-bold cursor-not-allowed">Match Full</button>`
+            : `<button type="button" onclick="window.openJoinModal('${t.id}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-xs font-bold shadow-lg transition active:scale-95">Join (${t.entryFee} <i class="fa-solid fa-coins text-amber-300 ml-0.5"></i>)</button>`;
+
+        return `
+          <div class="glass-panel rounded-2xl p-4 space-y-3 border border-slate-800 hover:border-purple-500/40 transition">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold uppercase">${t.mode}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-semibold"><i class="fa-solid fa-map-pin text-cyan-400 mr-1"></i>${t.map}</span>
+                </div>
+                <h3 class="font-gaming text-lg font-bold text-white leading-snug">${t.title}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-clock text-cyan-400 mr-1"></i>${t.time}</p>
+              </div>
+              <div class="text-right bg-slate-950/90 border border-amber-500/30 px-2.5 py-1.5 rounded-xl">
+                <span class="block text-[9px] text-slate-400 uppercase font-bold">Prize Pool</span>
+                <span class="font-gaming text-base font-extrabold text-amber-400"><i class="fa-solid fa-trophy mr-1"></i>${t.prizePool}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-slate-950/70 rounded-xl p-2.5 text-center border border-slate-800/80">
+              <div><span class="block text-[10px] text-slate-400">Entry Fee</span><span class="text-xs font-bold text-white">${t.entryFee} Coins</span></div>
+              <div class="border-x border-slate-800"><span class="block text-[10px] text-slate-400">Per Kill</span><span class="text-xs font-bold text-cyan-300">${t.perKill} Coins</span></div>
+              <div><span class="block text-[10px] text-slate-400">Type</span><span class="text-xs font-bold text-purple-300">${t.mode === "Solo" ? "Solo" : "Squad"}</span></div>
+            </div>
+
+            ${resultHtml}
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <div class="flex-1">
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-400 font-medium">${joinedCount}/${t.maxSlots} Joined</span>
+                  <span class="text-cyan-400 font-bold">${t.maxSlots - joinedCount} Left</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-purple-500 to-cyan-400 rounded-full" style="width: ${progressPercent}%"></div>
+                </div>
+              </div>
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openJoinModal = function (tournamentId) {
+      const tournament = liveState.tournaments.find((t) => t.id === tournamentId);
+      if (!tournament) return;
+      const wallet = getCurrentPlayerWallet();
+      document.getElementById("joinTournamentId").value = tournament.id;
+      document.getElementById("modalMatchTitle").innerText = tournament.title;
+      document.getElementById("modalEntryFee").innerText = tournament.entryFee;
+      document.getElementById("modalUserBalance").innerText = wallet.balance;
+      if (liveState.playerGameId) document.getElementById("playerGameId").value = liveState.playerGameId;
+      if (liveState.playerNickname) document.getElementById("playerNickname").value = liveState.playerNickname;
+
+      const alertBox = document.getElementById("insufficientBalanceAlert");
+      const submitBtn = document.getElementById("confirmJoinBtn");
+      if (wallet.balance < tournament.entryFee) {
+        alertBox.classList.remove("hidden");
+        submitBtn.disabled = true;
+        submitBtn.classList.add("opacity-50", "cursor-not-allowed");
+      } else {
+        alertBox.classList.add("hidden");
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
+      }
+      document.getElementById("joinMatchModal").classList.remove("hidden");
+    };
+
+    window.closeJoinModal = function () {
+      document.getElementById("joinMatchModal").classList.add("hidden");
+    };
+
+    window.goToWalletFromModal = function () {
+      window.closeJoinModal();
+      window.switchTab("wallet");
+    };
+
+    window.confirmJoinMatch = async function (e) {
+      e.preventDefault();
+      const tId = document.getElementById("joinTournamentId").value;
+      const gameId = document.getElementById("playerGameId").value.trim();
+      const nickname = document.getElementById("playerNickname").value.trim();
+      const tournament = liveState.tournaments.find((t) => t.id === tId);
+      if (!tournament) return;
+
+      liveState.playerGameId = gameId;
+      liveState.playerNickname = nickname;
+      saveLocalProfile();
+
+      const wallet = getCurrentPlayerWallet();
+      if (wallet.balance < tournament.entryFee) {
+        showToast("Insufficient Coins!", "error");
+        return;
+      }
+      if (tournament.participants.some((p) => p.gameId === gameId)) {
+        showToast("Is Game ID se pehle hi match join ho chuka hai!", "error");
+        return;
+      }
+
+      const participantKey = sanitizeKey(gameId) + "_" + Date.now();
+      const participantObj = {
+        key: participantKey,
+        gameId,
+        nickname,
+        kills: 0,
+        rank: 0,
+        prizeWon: 0,
+        joinedAt: Date.now()
+      };
+
+      await updatePlayerRtdbWallet(gameId, nickname, -tournament.entryFee, `Joined: ${tournament.title}`);
+      tournament.participants.push(participantObj);
+      updateAllUI();
+
+      if (rtdb) {
+        await set(ref(rtdb, `nexusArena/tournaments/${sanitizeKey(tId)}/participants/${participantKey}`), participantObj);
+      }
+
+      window.closeJoinModal();
+      showToast(`Match Joined! UID: ${gameId} (${nickname})`, "success");
+      window.switchTab("mymatches");
+    };
+
+    function renderMyMatches() {
+      const container = document.getElementById("myMatchesList");
+      const gid = liveState.playerGameId;
+      const joinedMatches = gid ? liveState.tournaments.filter((t) => t.participants.some((p) => p.gameId === gid)) : [];
+      document.getElementById("myMatchesCount").innerText = `${joinedMatches.length} Joined`;
+
+      if (joinedMatches.length === 0) {
+        container.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center text-xs text-slate-400">Aapne abhi tak koi match join nahi kiya hai (ya upar "Set ID" se apni Game ID link karein).</div>`;
+        return;
+      }
+
+      container.innerHTML = joinedMatches.map((t) => {
+        const myEntries = t.participants.filter((p) => p.gameId === gid);
+        const roomAvailable = t.roomId && t.roomPass;
+        const resultHtml = renderResultCardHtml(t.result);
+        return `
+          <div class="glass-panel rounded-2xl p-4 space-y-3 border border-cyan-500/30">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-cyan-400">${t.mode} • ${t.map}</span>
+                <h3 class="font-gaming text-lg font-bold text-white">${t.title}</h3>
+                <p class="text-xs text-slate-400">${t.time}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold">JOINED</span>
+            </div>
+            <div class="bg-slate-950/90 rounded-xl p-3 border border-slate-800 space-y-1">
+              ${myEntries.map((p) => `
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-white"><i class="fa-solid fa-user-ninja text-purple-400 mr-1.5"></i>${p.nickname}</span>
+                  <span class="font-mono text-cyan-300">UID: ${p.gameId}</span>
+                </div>
+              `).join("")}
+            </div>
+            <div class="rounded-xl p-3 ${roomAvailable ? "bg-purple-950/50 border border-purple-500/40" : "bg-slate-900/70 border border-slate-800"}">
+              ${roomAvailable
+                ? `<p class="text-xs text-white">Room ID: <strong class="font-mono text-cyan-300">${t.roomId}</strong> | Pass: <strong class="font-mono text-amber-300">${t.roomPass}</strong></p>`
+                : `<p class="text-xs text-slate-400 text-center">Room ID & Password match se pehle yahan dikhega.</p>`}
+            </div>
+            ${resultHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.setDepositAmount = function (amt) {
+      document.getElementById("depositAmount").value = amt;
+    };
+
+    window.copyUpiId = function () {
+      const temp = document.createElement("input");
+      temp.value = liveState.settings.adminUpiId;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      showToast("Admin UPI ID copied!", "success");
+    };
+
+    window.submitDepositRequest = async function (e) {
+      e.preventDefault();
+      const amount = parseInt(document.getElementById("depositAmount").value, 10);
+      const gameId = document.getElementById("depositGameId").value.trim();
+      const playerName = document.getElementById("depositPlayerName").value.trim();
+      const utr = document.getElementById("depositUtr").value.trim();
+      if (!amount || amount < 10) return;
+
+      liveState.playerGameId = gameId;
+      liveState.playerNickname = playerName;
+      saveLocalProfile();
+
+      const reqId = "req_" + Date.now();
+      const reqObj = {
+        id: reqId,
+        gameId,
+        playerName,
+        amount,
+        utr,
+        status: "Pending",
+        date: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        createdAt: Date.now()
+      };
+
+      liveState.depositRequests.unshift(reqObj);
+      updateAllUI();
+
+      if (rtdb) {
+        await set(ref(rtdb, `nexusArena/depositRequests/${reqId}`), reqObj);
+      }
+
+      document.getElementById("depositAmount").value = "";
+      document.getElementById("depositUtr").value = "";
+      showToast("Request Firebase RTDB Admin Panel par bhej di gayi hai!", "success");
+    };
+
+    function renderWallet() {
+      const wallet = getCurrentPlayerWallet();
+      document.getElementById("headerCoinBalance").innerText = wallet.balance;
+      document.getElementById("walletCoinBalance").innerText = wallet.balance;
+      document.getElementById("displayAdminQrImg").src = liveState.settings.adminQrImage || DEFAULT_QR_SVG;
+      document.getElementById("displayAdminUpi").innerText = liveState.settings.adminUpiId || "nexus.esports@upi";
+
+      if (liveState.playerGameId) {
+        document.getElementById("walletLinkedGameId").innerText = `${liveState.playerGameId} (${liveState.playerNickname})`;
+        document.getElementById("activePlayerBanner").innerHTML = `ID: <strong class="text-cyan-300">${liveState.playerGameId}</strong> (${liveState.playerNickname})`;
+        if (!document.getElementById("depositGameId").value) document.getElementById("depositGameId").value = liveState.playerGameId;
+        if (!document.getElementById("depositPlayerName").value) document.getElementById("depositPlayerName").value = liveState.playerNickname;
+      }
+
+      const txContainer = document.getElementById("transactionHistoryList");
+      if (!wallet.transactions || wallet.transactions.length === 0) {
+        txContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Abhi tak koi transaction nahi hui hai.</p>`;
+        return;
+      }
+
+      txContainer.innerHTML = wallet.transactions.map((tx) => {
+        const isCredit = tx.amount > 0;
+        return `
+          <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2.5">
+            <div>
+              <p class="text-xs font-semibold text-white">${tx.title}</p>
+              <span class="text-[10px] text-slate-400">${tx.date}</span>
+            </div>
+            <span class="text-xs font-bold ${isCredit ? "text-emerald-400" : "text-rose-400"}">
+              ${isCredit ? "+" : ""}${tx.amount} Coins
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.openAdminGate = function () {
+      if (isAdminUnlocked) {
+        window.switchTab("admin");
+        return;
+      }
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminPassError").classList.add("hidden");
+      document.getElementById("adminPasswordModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("adminPassInput").focus(), 100);
+    };
+
+    window.closeAdminGate = function () {
+      document.getElementById("adminPasswordModal").classList.add("hidden");
+    };
+
+    window.verifyAdminPassword = function (e) {
+      e.preventDefault();
+      const entered = document.getElementById("adminPassInput").value.trim();
+      if (entered === _0x9a2) {
+        isAdminUnlocked = true;
+        document.getElementById("adminPassInput").value = "";
+        document.getElementById("adminLockIcon").className = "fa-solid fa-unlock text-emerald-400 text-sm";
+        window.closeAdminGate();
+        window.switchTab("admin");
+        showToast("Admin Panel Unlocked", "success");
+      } else {
+        document.getElementById("adminPassError").classList.remove("hidden");
+        document.getElementById("adminPassInput").value = "";
+      }
+    };
+
+    window.lockAdmin = function () {
+      isAdminUnlocked = false;
+      document.getElementById("adminLockIcon").className = "fa-solid fa-shield-halved text-sm";
+      window.switchTab("tournaments");
+      showToast("Admin Panel Locked", "info");
+    };
+
+    window.switchAdminSubTab = function (subName) {
+      ["matches", "results", "winners", "requests", "qr"].forEach((s) => {
+        document.getElementById(`adminSub-${s}`).classList.add("hidden");
+        document.getElementById(`adminSubBtn-${s}`).className = "admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold text-slate-400 hover:text-white transition relative";
+      });
+      document.getElementById(`adminSub-${subName}`).classList.remove("hidden");
+      document.getElementById(`adminSubBtn-${subName}`).className = "admin-sub-btn py-2 px-1 rounded-lg text-[10px] font-bold bg-purple-600 text-white transition relative";
+      renderAdminPanel();
+    };
+
+    window.adminCreateTournament = async function (e) {
+      e.preventDefault();
+      const tId = "t_" + Date.now();
+      const newMatch = {
+        id: tId,
+        title: document.getElementById("newMatchTitle").value.trim(),
+        mode: document.getElementById("newMatchMode").value,
+        map: document.getElementById("newMatchMap").value.trim(),
+        entryFee: parseInt(document.getElementById("newMatchEntry").value, 10) || 0,
+        prizePool: parseInt(document.getElementById("newMatchPrize").value, 10) || 0,
+        maxSlots: parseInt(document.getElementById("newMatchSlots").value, 10) || 48,
+        time: document.getElementById("newMatchTime").value.trim(),
+        perKill: parseInt(document.getElementById("newMatchPerKill").value, 10) || 0,
+        roomId: document.getElementById("newMatchRoomId").value.trim(),
+        roomPass: document.getElementById("newMatchRoomPass").value.trim(),
+        participants: [],
+        result: null,
+        createdAt: Date.now()
+      };
+
+      liveState.tournaments.unshift(newMatch);
+      updateAllUI();
+
+      if (rtdb) {
+        await set(ref(rtdb, `nexusArena/tournaments/${tId}`), {
+          ...newMatch,
+          participants: {}
+        });
+      }
+
+      e.target.reset();
+      showToast("Tournament Firebase RTDB me publish ho gaya!", "success");
+    };
+
+    window.adminUpdateRoom = async function (tId) {
+      const rId = document.getElementById(`roomInput_${tId}`).value.trim();
+      const rPass = document.getElementById(`passInput_${tId}`).value.trim();
+      const t = liveState.tournaments.find((m) => m.id === tId);
+      if (t) {
+        t.roomId = rId;
+        t.roomPass = rPass;
+      }
+      if (rtdb) {
+        await update(ref(rtdb, `nexusArena/tournaments/${sanitizeKey(tId)}`), { roomId: rId, roomPass: rPass });
+      }
+      showToast("Room ID & Password Firebase RTDB me update ho gaya!", "success");
+    };
+
+    window.adminDeleteTournament = async function (tId) {
+      liveState.tournaments = liveState.tournaments.filter((m) => m.id !== tId);
+      updateAllUI();
+      if (rtdb) {
+        await remove(ref(rtdb, `nexusArena/tournaments/${sanitizeKey(tId)}`));
+      }
+      showToast("Tournament cut/delete kar diya gaya!", "info");
+    };
+
+    window.renderAdminResultForm = function () {
+      const tId = document.getElementById("adminResultTournamentSelect").value;
+      const container = document.getElementById("adminResultFormContainer");
+      const tournament = liveState.tournaments.find((t) => t.id === tId);
+      if (!tournament) {
+        container.innerHTML = `<p class="text-xs text-slate-400">Koi tournament available nahi hai.</p>`;
+        return;
+      }
+
+      const existingRes = tournament.result || {};
+      const rowsSource = Array.isArray(existingRes.standings) && existingRes.standings.length > 0
+        ? existingRes.standings
+        : tournament.participants.map((p, i) => ({
+            rank: p.rank || i + 1,
+            gameId: p.gameId,
+            nickname: p.nickname,
+            kills: p.kills || 0,
+            prizeWon: p.prizeWon || 0
+          }));
+
+      container.innerHTML = `
+        <form onsubmit="window.adminSaveMatchResult(event, '${tournament.id}')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Winner Nickname</label>
+              <input type="text" id="resWinnerName" value="${existingRes.winnerName || ""}" placeholder="e.g. PRO_KILLER" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Winner Game ID</label>
+              <input type="text" id="resWinnerGameId" value="${existingRes.winnerGameId || ""}" placeholder="e.g. 5129482910" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Result Notes / Match Summary</label>
+            <input type="text" id="resSummary" value="${existingRes.summary || ""}" placeholder="e.g. Booyah in Round 7, MVP 12 Kills" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
+          </div>
+          <div class="space-y-2">
+            <span class="block text-[11px] font-bold text-slate-300">Player Standings (${rowsSource.length})</span>
+            ${rowsSource.map((r, idx) => `
+              <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 grid grid-cols-4 gap-1.5 items-center text-xs">
+                <div>
+                  <span class="text-[10px] text-slate-500 block">Rank</span>
+                  <input type="number" min="1" id="resRank_${idx}" value="${r.rank || idx + 1}" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-500 block">Player</span>
+                  <input type="text" id="resNick_${idx}" value="${r.nickname || ""}" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  <input type="hidden" id="resGid_${idx}" value="${r.gameId || ""}" />
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-500 block">Kills</span>
+                  <input type="number" min="0" id="resKills_${idx}" value="${r.kills ?? 0}" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+                <div>
+                  <span class="text-[10px] text-slate-500 block">Prize</span>
+                  <input type="number" min="0" id="resPrize_${idx}" value="${r.prizeWon ?? 0}" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <button type="submit" data-rows="${rowsSource.length}" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 text-white font-bold text-xs shadow-lg">
+            Save & Publish Match Result to RTDB
+          </button>
+        </form>
+      `;
+    };
+
+    window.adminSaveMatchResult = async function (e, tId) {
+      e.preventDefault();
+      const rowCount = parseInt(e.submitter?.dataset?.rows || "0", 10);
+      const standings = [];
+      for (let i = 0; i < rowCount; i++) {
+        const rankEl = document.getElementById(`resRank_${i}`);
+        const nickEl = document.getElementById(`resNick_${i}`);
+        const gidEl = document.getElementById(`resGid_${i}`);
+        const killsEl = document.getElementById(`resKills_${i}`);
+        const prizeEl = document.getElementById(`resPrize_${i}`);
+        if (nickEl) {
+          standings.push({
+            rank: parseInt(rankEl?.value || String(i + 1), 10) || (i + 1),
+            nickname: nickEl.value.trim(),
+            gameId: gidEl?.value.trim() || "",
+            kills: parseInt(killsEl?.value || "0", 10) || 0,
+            prizeWon: parseInt(prizeEl?.value || "0", 10) || 0
+          });
+        }
+      }
+      standings.sort((a, b) => a.rank - b.rank);
+
+      const resultObj = {
+        winnerName: document.getElementById("resWinnerName").value.trim(),
+        winnerGameId: document.getElementById("resWinnerGameId").value.trim(),
+        summary: document.getElementById("resSummary").value.trim(),
+        standings,
+        updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+
+      const tournament = liveState.tournaments.find((t) => t.id === tId);
+      if (tournament) tournament.result = resultObj;
+      updateAllUI();
+
+      if (rtdb) {
+        await update(ref(rtdb, `nexusArena/tournaments/${sanitizeKey(tId)}`), { result: resultObj });
+      }
+      showToast("Match Result Firebase RTDB me save ho gaya!", "success");
+    };
+
+    window.adminDirectSendPrize = async function (e) {
+      e.preventDefault();
+      const gameId = document.getElementById("directWinGameId").value.trim();
+      const nickname = document.getElementById("directWinNickname").value.trim();
+      const coins = parseInt(document.getElementById("directWinCoins").value, 10);
+      if (!gameId || !coins || coins <= 0) return;
+
+      await updatePlayerRtdbWallet(gameId, nickname, coins, `🏆 Winner Prize (${nickname})`);
+      e.target.reset();
+      showToast(`${coins} Coins ${nickname} (ID: ${gameId}) ke RTDB wallet me bhej diye gaye!`, "success");
+    };
+
+    window.adminSendPrize = async function (tId, pIndex) {
+      const inputEl = document.getElementById(`prizeInput_${tId}_${pIndex}`);
+      const coins = parseInt(inputEl.value, 10);
+      if (!coins || coins <= 0) return;
+
+      const tournament = liveState.tournaments.find((t) => t.id === tId);
+      if (!tournament || !tournament.participants[pIndex]) return;
+
+      const player = tournament.participants[pIndex];
+      player.prizeWon = Number(player.prizeWon || 0) + coins;
+      updateAllUI();
+
+      if (rtdb && player.key) {
+        await update(ref(rtdb, `nexusArena/tournaments/${sanitizeKey(tId)}/participants/${sanitizeKey(player.key)}`), {
+          prizeWon: player.prizeWon
+        });
+      }
+
+      await updatePlayerRtdbWallet(player.gameId, player.nickname, coins, `🏆 Won in ${tournament.title}`);
+      inputEl.value = "";
+      showToast(`${coins} Coins sent to ${player.nickname} (${player.gameId})!`, "success");
+    };
+
+    window.handleDepositAction = async function (reqId, action) {
+      const req = liveState.depositRequests.find((r) => r.id === reqId);
+      if (!req || req.status !== "Pending") return;
+
+      req.status = action === "approve" ? "Approved" : "Rejected";
+      updateAllUI();
+
+      if (rtdb) {
+        await update(ref(rtdb, `nexusArena/depositRequests/${sanitizeKey(reqId)}`), { status: req.status });
+      }
+
+      if (action === "approve" && req.gameId) {
+        await updatePlayerRtdbWallet(req.gameId, req.playerName, req.amount, `Coins Added (UTR: ${req.utr})`);
+      }
+      updateAllUI();
+      showToast(action === "approve" ? `Approved +${req.amount} Coins!` : "Rejected.", "success");
+    };
+
+    window.handleQrUpload = function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.createElement("canvas");
+          const maxDim = 420;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL("image/jpeg", 0.82);
+
+          liveState.settings.adminQrImage = compressed;
+          updateAllUI();
+
+          if (rtdb) {
+            await update(ref(rtdb, "nexusArena/settings"), {
+              adminQrImage: compressed,
+              adminUpiId: liveState.settings.adminUpiId || "nexus.esports@upi"
+            });
+          }
+          showToast("Mera QR Code Firebase RTDB me update ho gaya!", "success");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.saveAdminUpi = async function () {
+      const upi = document.getElementById("adminUpiInput").value.trim();
+      if (!upi) return;
+      liveState.settings.adminUpiId = upi;
+      updateAllUI();
+      if (rtdb) {
+        await update(ref(rtdb, "nexusArena/settings"), { adminUpiId: upi });
+      }
+      showToast("Admin UPI ID Firebase RTDB me save ho gayi!", "success");
+    };
+
+    function updatePendingBadge() {
+      const pendingCount = liveState.depositRequests.filter((r) => r.status === "Pending").length;
+      const badge = document.getElementById("pendingBadge");
+      if (badge) {
+        badge.innerText = pendingCount;
+        badge.classList.toggle("hidden", pendingCount === 0);
+      }
+    }
+
+    function renderAdminPanel() {
+      updatePendingBadge();
+      const manageList = document.getElementById("adminManageTournamentsList");
+      manageList.innerHTML = liveState.tournaments.length === 0
+        ? `<p class="text-xs text-slate-500 text-center py-4">Abhi koi active tournament nahi hai.</p>`
+        : liveState.tournaments.map((t) => `
+          <div class="glass-panel rounded-2xl p-3.5 space-y-2.5 border border-slate-800">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-white">${t.title}</h4>
+                <span class="text-[11px] text-slate-400">${t.mode} • ${t.participants.length}/${t.maxSlots} Joined</span>
+              </div>
+              <button type="button" onclick="window.adminDeleteTournament('${t.id}')" class="text-rose-300 hover:bg-rose-600 hover:text-white text-xs font-bold px-2.5 py-1.5 rounded-lg bg-rose-500/20 border border-rose-500/40 transition shrink-0">
+                <i class="fa-solid fa-scissors mr-1"></i>Cut Match
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="roomInput_${t.id}" value="${t.roomId || ""}" placeholder="Room ID" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <input type="text" id="passInput_${t.id}" value="${t.roomPass || ""}" placeholder="Room Pass" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <button type="button" onclick="window.adminUpdateRoom('${t.id}')" class="w-full py-1.5 rounded-lg bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-500/40 text-cyan-200 text-xs font-bold transition">
+              Update Room ID / Password
+            </button>
+          </div>
+        `).join("");
+
+      const resSelectEl = document.getElementById("adminResultTournamentSelect");
+      const prevResVal = resSelectEl.value;
+      resSelectEl.innerHTML = liveState.tournaments.map((t) => `<option value="${t.id}">${t.title} (${t.participants.length} Players)</option>`).join("");
+      if (prevResVal && liveState.tournaments.some((t) => t.id === prevResVal)) resSelectEl.value = prevResVal;
+      window.renderAdminResultForm();
+
+      const selectEl = document.getElementById("adminWinnerTournamentSelect");
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = liveState.tournaments.map((t) => `<option value="${t.id}">${t.title} (${t.participants.length} Players)</option>`).join("");
+      if (prevVal && liveState.tournaments.some((t) => t.id === prevVal)) selectEl.value = prevVal;
+      window.renderAdminParticipants();
+
+      const reqContainer = document.getElementById("adminDepositRequestsList");
+      reqContainer.innerHTML = liveState.depositRequests.length === 0
+        ? `<p class="text-xs text-slate-500 text-center py-4">Koi coin request nahi hai.</p>`
+        : liveState.depositRequests.map((req) => `
+          <div class="glass-panel rounded-2xl p-3.5 space-y-2 border border-slate-800">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-bold text-white">${req.playerName} <span class="text-purple-300 font-mono">(ID: ${req.gameId || "N/A"})</span></p>
+                <p class="text-[11px] font-mono text-cyan-300">UTR: ${req.utr}</p>
+                <span class="text-[10px] text-slate-400">${req.date}</span>
+              </div>
+              <div class="text-right">
+                <span class="font-gaming text-lg font-extrabold text-amber-400">+${req.amount} Coins</span>
+                <span class="block text-[10px] font-bold ${req.status === "Approved" ? "text-emerald-400" : req.status === "Rejected" ? "text-rose-400" : "text-amber-300"}">${req.status}</span>
+              </div>
+            </div>
+            ${req.status === "Pending" ? `
+              <div class="flex gap-2 pt-1">
+                <button type="button" onclick="window.handleDepositAction('${req.id}', 'approve')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+                  <i class="fa-solid fa-check mr-1"></i> Approve & Add
+                </button>
+                <button type="button" onclick="window.handleDepositAction('${req.id}', 'reject')" class="px-3 py-2 rounded-xl bg-rose-600/20 border border-rose-500/40 text-rose-300 text-xs font-bold">
+                  Reject
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("");
+
+      document.getElementById("adminPreviewQrImg").src = liveState.settings.adminQrImage || DEFAULT_QR_SVG;
+      document.getElementById("adminUpiInput").value = liveState.settings.adminUpiId || "";
+    }
+
+    window.renderAdminParticipants = function () {
+      const tId = document.getElementById("adminWinnerTournamentSelect").value;
+      const listEl = document.getElementById("adminParticipantsList");
+      const tournament = liveState.tournaments.find((t) => t.id === tId);
+      if (!tournament || tournament.participants.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Is tournament me abhi kisi player ne join nahi kiya hai.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = tournament.participants.map((p, idx) => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex justify-between items-center">
+            <div>
+              <p class="text-xs font-bold text-white">${p.nickname}</p>
+              <span class="text-[11px] font-mono text-purple-300">Game ID: ${p.gameId}</span>
+            </div>
+            ${p.prizeWon > 0 ? `<span class="text-[11px] font-bold text-emerald-400">Sent: ${p.prizeWon} Coins</span>` : ""}
+          </div>
+          <div class="flex gap-2">
+            <input type="number" id="prizeInput_${tournament.id}_${idx}" min="1" placeholder="Winning Coins" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:border-amber-400 focus:outline-none" />
+            <button type="button" onclick="window.adminSendPrize('${tournament.id}', ${idx})" class="px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-extrabold text-xs">
+              Send Coins
+            </button>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    function updateAllUI() {
+      renderTournaments();
+      renderMyMatches();
+      renderWallet();
+      updatePendingBadge();
+      if (isAdminUnlocked) renderAdminPanel();
+    }
+
+    initRealtimeDatabase();
+  </script>
+</body>
+</html>
